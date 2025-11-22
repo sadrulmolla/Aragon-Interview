@@ -22,14 +22,8 @@ export const deleteBoard = async (boardId) => {
     await axios.delete(`${API_URL}/boards/${boardId}`);
 };
 
-// Tasks API
-export const fetchTasks = async (boardId) => {
-    const response = await axios.get(`${API_URL}/boards/${boardId}/tasks`);
-    return response.data;
-};
-
-export const createTask = async (boardId, taskData) => {
-    const response = await axios.post(`${API_URL}/boards/${boardId}/tasks`, taskData);
+export const createTask = async (taskData) => {
+    const response = await axios.post(`${API_URL}/tasks`, taskData);
     return response.data;
 };
 

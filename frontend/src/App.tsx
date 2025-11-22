@@ -1,53 +1,50 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Board, Task, TaskStatus } from './types';
 import Sidebar from './components/Sidebar/Sidebar';
 import BoardComponent from './components/Board/Board';
 import './App.css';
-
-// Static sample data
-const sampleBoards: Board[] = [
-  {
-    title: 'Platform Launch',
-    description: 'Main project board',
-    tasks: [
-      {
-        id: 1,
-        title: 'Build UI for onboarding flow',
-        description: 'Create the user onboarding interface',
-        status: TaskStatus.TODO,
-      },
-      {
-        id: 2,
-        title: 'Build UI for search',
-        description: 'Design search functionality',
-        status: TaskStatus.TODO,
-      },
-      {
-        id: 3,
-        title: 'Design settings and search pages',
-        description: 'Create settings page design',
-        status: TaskStatus.IN_PROGRESS,
-      },
-      {
-        id: 4,
-        title: 'Conduct 5 wireframe tests',
-        description: 'Test wireframe designs',
-        status: TaskStatus.DONE,
-      },
-    ],
-  },
-  {
-    title: 'Marketing Plan',
-    description: 'Marketing strategy board',
-    tasks: [],
-  },
-];
+import { fetchBoards } from './api/api';
+import { CreateBoardModal } from './components/Form/CreateBoardModal';
+import { CreateTaskModal } from './components/Form/CreateTaskModal';
 
 function App() {
-  const [boards] = useState<Board[]>(sampleBoards);
-  const [currentBoardTitle, setCurrentBoardTitle] = useState<string | null>(
-    sampleBoards[0]?.title || null
-  );
+  const [boards, setBoards] = useState<Board[]>([]);
+  const [currentBoardTitle, setCurrentBoardTitle] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showCreateTaskModal, setShowCreateTaskModal] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      try {
+        setLoading(true);
+        const data = await fetchBoards();
+        if (!mounted) return;
+        setBoards(data || []);
+        if ((data?.length ?? 0) > 0 && !currentBoardTitle) {
+          setCurrentBoardTitle(data[0].title);
+        }
+      } catch (err: any) {
+        if (!mounted) return;
+        setError(err?.message ?? 'Failed to load boards');
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleCreateBoard = () => setShowCreateModal(true);
+
+  const handleBoardCreated = (board: Board) => {
+    setBoards((prev) => [...prev, board]);
+    setCurrentBoardTitle(board.title);
+  };
 
   const currentBoard = boards.find((b) => b.title === currentBoardTitle) || null;
 
@@ -55,22 +52,48 @@ function App() {
     setCurrentBoardTitle(title);
   };
 
-  const handleCreateBoard = () => {
-    alert('Create Board - To be implemented');
+  const handleAddTask = () => {
+    if (!currentBoard) {
+      alert('Select a board first');
+      return;
+    }
+    setShowCreateTaskModal(true);
   };
 
-  const handleAddTask = () => {
-    alert('Add Task - To be implemented');
+  const handleTaskCreated = (task: Task) => {
+    setBoards((prev) =>
+      prev.map((b) =>
+        b.title === currentBoardTitle ? { ...b, tasks: [...(b.tasks || []), task] } : b
+      )
+    );
   };
+
+  if (loading) return <div className="loading">Loading boards…</div>;
+  if (error) return <div className="error">Error: {error}</div>;
 
   return (
     <div className="app">
       <Sidebar
         boards={boards}
         currentBoard={currentBoardTitle}
-        onSelectBoard={handleSelectBoard}
+        onSelectBoard={(t: string) => setCurrentBoardTitle(t)}
         onCreateBoard={handleCreateBoard}
       />
+
+      {showCreateModal && (
+        <CreateBoardModal onClose={() => setShowCreateModal(false)} onCreated={handleBoardCreated} />
+      )}
+
+      {showCreateTaskModal && currentBoard && (
+        <CreateTaskModal
+          boardId={currentBoard.title}
+          onClose={() => setShowCreateTaskModal(false)}
+          onCreated={(t: Task) => {
+            handleTaskCreated(t);
+            setShowCreateTaskModal(false);
+          }}
+        />
+      )}
 
       <main className="main-content">
         <BoardComponent board={currentBoard} onAddTask={handleAddTask} />
