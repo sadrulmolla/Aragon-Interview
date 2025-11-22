@@ -25,36 +25,55 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
-## Project setup
+## Project Structure
 
+```
+.
+├── backend/          # NestJS backend application
+├── frontend/         # Frontend application (to be added)
+└── docker-compose.yml # PostgreSQL database setup
+```
+
+## Backend Setup
+
+### Prerequisites
+
+- Node.js (v18 or higher)
+- Docker (for PostgreSQL database)
+
+### Installation
+
+1. Navigate to the backend directory:
 ```bash
+$ cd backend
 $ npm install
 ```
 
-## Database Setup
+### Database Setup
 
 This project uses PostgreSQL as the database. You can set it up using Docker:
 
-### Using Docker (Recommended)
+#### Using Docker (Recommended)
 
 1. Make sure Docker is installed and running on your machine.
 
-2. Start the PostgreSQL container:
+2. Start the PostgreSQL container (from project root):
 ```bash
 $ docker-compose up -d
 ```
 
-3. Create a `.env` file in the root directory with the following variables:
+3. Create a `.env` file in the `backend` directory with the following variables:
 ```env
-DB_HOST=localhost
-DB_PORT=5432
-DB_USERNAME=aragon_user
-DB_PASSWORD=aragon_password
-DB_DATABASE=aragon_db
+POSTGRESQL_DB_HOST=localhost
+POSTGRESQL_DB_PORT=5432
+POSTGRESQL_DB_USERNAME=aragon_user
+POSTGRESQL_DB_PASSWORD=aragon_password
+POSTGRESQL_DB_NAME=aragon_db
 PORT=3000
+NODE_ENV=development
 ```
 
-### Alternative: Local PostgreSQL Installation
+#### Alternative: Local PostgreSQL Installation
 
 If you prefer to install PostgreSQL locally:
 
@@ -64,9 +83,12 @@ If you prefer to install PostgreSQL locally:
 
 The database connection is configured using TypeORM and will automatically create tables in development mode (`synchronize: true`).
 
-## Compile and run the project
+## Compile and run the backend
 
 ```bash
+# Navigate to backend directory
+$ cd backend
+
 # development
 $ npm run start
 
@@ -80,6 +102,9 @@ $ npm run start:prod
 ## Run tests
 
 ```bash
+# Navigate to backend directory
+$ cd backend
+
 # unit tests
 $ npm run test
 
@@ -89,6 +114,64 @@ $ npm run test:e2e
 # test coverage
 $ npm run test:cov
 ```
+
+## Frontend Setup
+
+The frontend is a React + TypeScript application built with Vite.
+
+### Prerequisites
+
+- Node.js (v18 or higher)
+- Backend API running (see Backend Setup above)
+
+### Installation
+
+1. Navigate to the frontend directory:
+```bash
+$ cd frontend
+$ npm install
+```
+
+2. Create a `.env` file:
+```env
+VITE_API_URL=http://localhost:3000
+```
+
+### Development
+
+```bash
+$ cd frontend
+$ npm run dev
+```
+
+The frontend will be available at `http://localhost:5173`
+
+### Build
+
+```bash
+$ cd frontend
+$ npm run build
+```
+
+## Features
+
+### Backend
+- ✅ RESTful API with NestJS
+- ✅ PostgreSQL database with TypeORM
+- ✅ CRUD operations for boards and tasks
+- ✅ Database-level uniqueness constraints
+- ✅ Form validation and error handling
+- ✅ Logging and error handling
+
+### Frontend
+- ✅ High-fidelity Kanban board UI
+- ✅ Create, read, update, and delete boards
+- ✅ Create, read, update, and delete tasks
+- ✅ Form validations
+- ✅ Responsive design for all devices
+- ✅ Hover states for interactive elements
+- ✅ State management with React hooks
+- ✅ No external component libraries
 
 ## Deployment
 
